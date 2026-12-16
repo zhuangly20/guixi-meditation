@@ -1,0 +1,142 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Primitive palette */
+    --sage-50: oklch(0.968 0.018 142);
+    --sage-100: oklch(0.935 0.027 142);
+    --sage-200: oklch(0.887 0.035 145);
+    --sage-500: oklch(0.566 0.065 157);
+    --pine-700: oklch(0.438 0.061 158);
+    --pine-800: oklch(0.37 0.05 158);
+    --ink-900: oklch(0.315 0.035 157);
+    --ink-600: oklch(0.47 0.035 153);
+    --ink-400: oklch(0.57 0.026 150);
+    --apricot-100: oklch(0.91 0.06 61);
+    --apricot-300: oklch(0.82 0.09 59);
+    --apricot-400: oklch(0.77 0.105 55);
+    --apricot-500: oklch(0.68 0.11 50);
+    --paper: oklch(0.986 0.009 135);
+
+    /* Semantic palette */
+    --canvas: var(--sage-50);
+    --stage: oklch(0.875 0.029 145);
+    --stage-glow: oklch(0.93 0.044 77 / 0.62);
+    --ink: var(--ink-900);
+    --ink-soft: var(--ink-600);
+    --ink-faint: var(--ink-400);
+    --pine: var(--pine-700);
+    --pine-hover: var(--pine-800);
+    --on-pine: var(--paper);
+    --on-pine-soft: oklch(0.94 0.025 139);
+    --apricot: var(--apricot-300);
+    --apricot-hover: oklch(0.79 0.11 58);
+    --apricot-deep: var(--apricot-500);
+    --apricot-light: var(--apricot-100);
+    --apricot-text: oklch(0.5 0.095 49);
+    --button-ink: var(--ink-900);
+    --card: oklch(0.988 0.009 135 / 0.78);
+    --card-border: oklch(0.84 0.027 143 / 0.62);
+    --card-hover: oklch(0.7 0.06 151 / 0.72);
+    --card-shadow: oklch(0.42 0.04 154 / 0.035);
+    --card-shadow-hover: oklch(0.42 0.04 154 / 0.075);
+    --selected-shadow: oklch(0.36 0.05 158 / 0.18);
+    --icon: var(--sage-500);
+    --focus: var(--apricot-500);
+    --track: var(--sage-200);
+    --brand-soft: var(--sage-100);
+    --brand-border: var(--sage-200);
+    --disabled: oklch(0.888 0.018 142);
+    --disabled-ink: oklch(0.51 0.025 150);
+    --button-shadow: oklch(0.64 0.095 52 / 0.22);
+    --button-shadow-hover: oklch(0.64 0.095 52 / 0.3);
+    --heart-fill: var(--apricot-100);
+    --footer-fade: linear-gradient(to bottom, oklch(0.968 0.018 142 / 0), var(--sage-50) 24%);
+    --ambient-warm: var(--apricot-100);
+    --ambient-green: var(--sage-200);
+    --device-border: oklch(0.99 0.008 130 / 0.58);
+    --device-shadow: oklch(0.32 0.04 155 / 0.16);
+    --dialog: var(--paper);
+    --dialog-border: var(--sage-100);
+    --dialog-shadow: oklch(0.25 0.04 155 / 0.24);
+    --overlay: oklch(0.28 0.04 157 / 0.46);
+    --sprout-bg: var(--sage-100);
+    --summary-bg: var(--sage-50);
+    --summary-border: var(--sage-200);
+
+    /* Illustration palette */
+    --sun-light: oklch(0.9 0.075 75);
+    --sun-deep: var(--apricot-300);
+    --sun-line: var(--apricot-500);
+    --hill-back: var(--sage-200);
+    --hill-front: oklch(0.8 0.047 147);
+    --plant: var(--pine-700);
+    --plant-leaf: var(--sage-500);
+    --sparkle: var(--apricot-400);
+
+    /* Typography */
+    --font-sans: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif;
+    --font-display: 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
+
+    /* shadcn theme aliases */
+    --background: 130 24% 96%;
+    --foreground: 156 19% 20%;
+    --card-foreground: 156 19% 20%;
+    --popover: 130 24% 96%;
+    --popover-foreground: 156 19% 20%;
+    --primary: 158 24% 34%;
+    --primary-foreground: 130 24% 97%;
+    --secondary: 139 21% 91%;
+    --secondary-foreground: 156 19% 20%;
+    --muted: 139 21% 91%;
+    --muted-foreground: 153 10% 36%;
+    --accent: 139 21% 91%;
+    --accent-foreground: 156 19% 20%;
+    --destructive: 8 60% 47%;
+    --destructive-foreground: 130 24% 97%;
+    --border: 140 15% 85%;
+    --input: 140 15% 85%;
+    --ring: 43 50% 48%;
+    --radius: 1rem;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    min-width: 320px;
+    background: var(--stage);
+  }
+
+  body {
+    min-width: 320px;
+    min-height: 100dvh;
+    margin: 0;
+    color: var(--ink);
+    background: var(--stage);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    color: var(--ink);
+    background: var(--apricot-light);
+  }
+}
