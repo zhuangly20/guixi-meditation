@@ -1,15 +1,295 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#edf3ec" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%234b715d'/%3E%3Cpath d='M45 15C28 17 18 25 18 38c0 8 6 12 13 10 12-3 15-17 14-33Z' fill='%23e8efdf'/%3E%3Cpath d='M17 49c5-12 12-19 23-26' fill='none' stroke='%234b715d' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
-    <meta name="description" content="归息冥想新用户目标选择与状态评测原型" />
-    <title>归息 · 选择你的目标</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>冥想</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;background:linear-gradient(170deg,#032a29 0%,#0b5a54 55%,#0f766e 100%) fixed}
+.app{position:relative;max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.hd{display:flex;align-items:center;gap:12px;padding:10px 16px 2px;min-height:46px;flex-shrink:0}
+.back{background:none;border:0;color:#fff;font-size:30px;line-height:1;width:32px;height:40px;cursor:pointer}
+.pb{flex:1;display:flex;gap:5px}
+.seg{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+.seg i{display:block;height:100%;background:#2dd4bf;border-radius:3px;transition:width .3s}
+main{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:8px 22px;justify-content:center}
+main>*{flex-shrink:0}
+.ft{padding:10px 22px calc(16px + env(safe-area-inset-bottom));flex-shrink:0}
+.btn{width:100%;border:0;border-radius:999px;padding:15px;font-size:17px;font-weight:600;color:#032a29;background:#2dd4bf;cursor:pointer}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.ghost{background:rgba(255,255,255,.12);color:#fff}
+.row{display:flex;gap:12px}
+.h1{font-size:23px;font-weight:700;line-height:1.35}
+.h2{font-size:18px;font-weight:600;line-height:1.4}
+.sub{font-size:13px;color:rgba(255,255,255,.65);margin-top:7px;line-height:1.5}
+.p{font-size:14px;line-height:1.65;color:rgba(255,255,255,.85)}
+.center{text-align:center}
+.vcenter{flex:1 0 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;text-align:center}
+.opt{padding:13px 16px;margin-top:10px;border-radius:14px;background:rgba(255,255,255,.08);border:1.5px solid transparent;cursor:pointer}
+.opt.on{border-color:#2dd4bf;background:rgba(45,212,191,.18)}
+.opt .t{font-size:16px;font-weight:600}
+.opt .d{display:none;font-size:13px;color:#cffaf3;margin-top:5px;line-height:1.5}
+.opt.on .d{display:block}
+.card{margin-top:12px;padding:14px;border-radius:14px;background:rgba(255,255,255,.08)}
+.stat{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.stat:last-child{border:0}
+.big{font-size:42px;font-weight:700;color:#2dd4bf}
+.tag{font-size:17px;font-weight:600;margin-left:8px}
+.lv{font-size:15px;padding:3px 12px;border-radius:999px;background:#2dd4bf;color:#032a29;font-weight:600}
+.scale{position:relative;height:8px;border-radius:4px;margin:18px 0 6px;background:linear-gradient(90deg,#f59e0b,#2dd4bf)}
+.scale i{position:absolute;top:-6px;width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid #0f766e;transform:translateX(-50%)}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:rgba(255,255,255,.7)}
+.alert{margin-top:16px;padding:12px 14px;border-radius:12px;background:rgba(245,158,11,.2);border:1px solid rgba(245,158,11,.5);font-size:14px;line-height:1.5}
+.tri{display:flex;margin-top:14px}
+.tri div{flex:1;text-align:center;padding:10px 4px;border-radius:12px;font-size:13px;line-height:1.5}
+.tri div span{display:block;margin-top:4px;font-weight:600;font-size:14px}
+.tri div.on{background:rgba(45,212,191,.25);border:1px solid #2dd4bf}
+.timeline{display:flex;justify-content:space-between;font-size:13px;color:rgba(255,255,255,.75);margin-top:12px}
+.bar{position:relative;height:4px;border-radius:2px;background:rgba(255,255,255,.18);margin-top:8px}
+.bar i{display:block;height:100%;width:0;border-radius:2px;background:#2dd4bf}
+.bar b{position:absolute;top:-7px;left:0;width:18px;height:18px;border-radius:50%;background:#fff;transform:translateX(-50%);transition:left .3s}
+.hide{visibility:hidden}
+.later{opacity:0;transition:opacity .6s}
+.later.show{opacity:1}
+.gen .lab{display:flex;justify-content:space-between;font-size:15px;margin-top:18px}
+.gen .st{font-size:13px;color:#2dd4bf;margin-top:6px;min-height:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.grid>div{padding:11px;border-radius:12px;background:rgba(255,255,255,.08);font-size:14px;font-weight:600}
+.ok{color:#2dd4bf}.no{color:rgba(255,255,255,.45)}
+.dots li{font-size:13px;line-height:1.6;margin-top:6px;list-style:none}
+.radar{display:block;width:min(100%,310px);margin:4px auto 0}
+.plan{position:relative;padding:11px 16px;margin-top:10px;border-radius:14px;background:rgba(255,255,255,.08);border:1.5px solid transparent;cursor:pointer}
+.plan.on{border-color:#2dd4bf;background:rgba(45,212,191,.18)}
+.plan .t{font-size:16px;font-weight:600}
+.plan .d{font-size:12px;color:rgba(255,255,255,.65);margin-top:3px}
+.plan .pr{margin-top:6px;font-size:19px;font-weight:700;color:#2dd4bf}
+.plan .pr s{font-size:14px;color:rgba(255,255,255,.5);margin-left:10px;font-weight:400}
+.plan .badge{position:absolute;right:14px;top:12px;font-size:12px;padding:2px 8px;border-radius:999px;background:#2dd4bf;color:#032a29;font-weight:600}
+.name{font-weight:600;margin-top:14px;font-size:14px}
+.stars{color:#f59e0b;font-size:13px;margin-left:6px;letter-spacing:1px}
+.expire{text-align:center;font-size:14px;margin-top:14px;color:#2dd4bf}
+/* 身体状态：一次只显示一个选项的横向滑动 */
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:14px;scrollbar-width:none;touch-action:pan-x;cursor:grab}
+.car::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;padding-right:14px}
+.slide b{display:block;padding:34px 10px;border-radius:16px;text-align:center;font-size:19px;font-weight:600;background:rgba(255,255,255,.08);border:1.5px solid transparent}
+.slide.on b{border-color:#2dd4bf;background:rgba(45,212,191,.18)}
+.pips{display:flex;justify-content:center;gap:6px;margin-top:12px}
+.pips i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3)}
+.pips i.on{background:#2dd4bf}
+/* 居中横幅与礼花 */
+#fx{position:absolute;inset:0;z-index:6;width:100%;height:100%;pointer-events:none}
+.mask{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(2,30,29,.55);transition:opacity .4s}
+.mask.off{opacity:0}
+.mask div{padding:20px 26px;border-radius:18px;background:#2dd4bf;color:#032a29;font-size:19px;font-weight:700;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35);transform:scale(.5);animation:pop .45s forwards}
+@keyframes pop{to{transform:scale(1)}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="hd" id="hd"></div>
+  <main id="main"></main>
+  <div class="ft" id="ft"></div>
+  <canvas id="fx"></canvas>
+</div>
+<script>
+const S={goals:[],emo:[null,null,null,null,null],slp:[null,null,null,null],sex:null,age:null,body:null,exp:null,time:null,forms:[],q30:null,q31:null,plan:0};
+const $=id=>document.getElementById(id);
+let cur=0,timers=[],anim=null,fx=null;
+
+const fmt=n=>{const d=new Date();d.setDate(d.getDate()+n);return (d.getMonth()+1)+'月'+d.getDate()+'日'};
+const d9=()=>fmt(9),d18=()=>fmt(18);
+// 选项序号 0/1/2 记 100/50/0 分
+const pts=i=>(2-i)*50;
+const avg=a=>Math.round(a.reduce((s,v)=>s+pts(v),0)/a.length);
+const emoScore=()=>avg(S.emo),slpScore=()=>avg(S.slp),bodyScore=()=>S.body===null?0:pts(S.body);
+const emoLv=()=>emoScore()<60?'较低':emoScore()<80?'中等':'良好';
+const emoTag=()=>emoScore()<60?'压抑':emoScore()<80?'焦虑':'平稳';
+const slpLv=()=>slpScore()>=90?'优秀':slpScore()>=70?'良好':'待改善';
+const slpTag=()=>slpScore()<60?'严重失眠':slpScore()<80?'轻度失眠':'睡眠良好';
+const potential=()=>slpScore()<60?'极大':slpScore()<80?'较大':'一般';
+const fallAsleep=()=>['8分钟','30分钟','60分钟'][S.slp[0]];
+const sleepDur=()=>slpScore()>=70?'7时50分':slpScore()>=40?'6时40分':'5时30分';
+const expLv=()=>['初级','中级','高级'][S.exp||0];
+const expName=()=>['初学者','偶尔练习者','规律练习者'][S.exp||0];
+const sexName=()=>S.sex===0?'男生':'女生';
+
+// 多选题（goals/forms）的值是数组；成套题（emo/slp）带 data-q 指明第几题；其余为单值
+const MULTI=['goals','forms'],SETS=['emo','slp'];
+const isOn=(k,q,i)=>MULTI.includes(k)?S[k].includes(i):SETS.includes(k)?S[k][q]===i:S[k]===i;
+const opt=(k,q,i,t,d)=>`<div class="opt${isOn(k,q,i)?' on':''}" data-k="${k}"${q===null?'':` data-q="${q}"`} data-i="${i}"><div class="t">${t}</div>${d?`<div class="d">${d}</div>`:''}</div>`;
+const done=k=>Array.isArray(S[k])?S[k].length>0:S[k]!==null;
+const cover=(n,t,s)=>`<div class="vcenter"><div class="sub" style="font-size:15px;letter-spacing:2px">第${n}部分</div><div class="h1" style="font-size:34px">${t}</div><div class="sub">${s}</div></div>`;
+const stat=(a,b)=>`<div class="stat"><span>${a}</span><span style="font-weight:600">${b}</span></div>`;
+const gap=h=>`<div style="height:${h}px"></div>`;
+
+// 题目页：小标题、题干、识别语、三个选项（选项下的文字选中后才显示）
+const q=(sec,k,qi,title,tag,opts)=>`<div class="sub" style="margin:0 0 8px">${sec}</div><div class="h1">${title}</div><div class="sub" style="font-size:15px;color:#fff">${tag}</div>`+opts.map((o,j)=>opt(k,qi,j,o[0],o[1])).join('');
+
+// 礼花：从页面中心向四周散开的彩纸
+function stopFx(){if(fx){fx.v=true;fx=null}const c=$('fx');c.getContext('2d').clearRect(0,0,c.width,c.height)}
+function confetti(){
+  stopFx();const c=$('fx'),dpr=Math.min(2,devicePixelRatio||1),r=$('app').getBoundingClientRect();
+  c.width=r.width*dpr;c.height=r.height*dpr;const ctx=c.getContext('2d');ctx.scale(dpr,dpr);
+  const cols=['#2dd4bf','#ffffff','#f59e0b','#f472b6','#a7f3d0','#38bdf8'],ps=[];
+  for(let i=0;i<150;i++){const a=Math.random()*Math.PI*2,v=3+Math.random()*10;ps.push({x:r.width/2,y:r.height/2,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,w:5+Math.random()*5,h:7+Math.random()*6,rot:Math.random()*360,vr:(Math.random()-.5)*18,c:cols[i%cols.length],t:0})}
+  const h={v:false};fx=h;
+  const step=()=>{if(h.v)return;ctx.clearRect(0,0,r.width,r.height);let alive=false;
+    ps.forEach(p=>{p.t++;p.vy+=.22;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;if(p.y<r.height+20&&p.t<170)alive=true;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.globalAlpha=Math.max(0,1-p.t/160);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.t*.15)));ctx.restore()});
+    if(alive)requestAnimationFrame(step);else stopFx()};
+  requestAnimationFrame(step);
+}
+// 居中横幅：盖在页面中间，约 2 秒后消失，再显示按钮
+function banner(text){$('app').insertAdjacentHTML('beforeend',`<div class="mask" id="mask"><div>${text}</div></div>`);$('go').classList.add('hide');
+  timers.push(setTimeout(()=>{$('mask').classList.add('off');timers.push(setTimeout(()=>{$('mask').remove();const b=$('go');if(b)b.classList.remove('hide')},400))},2000))}
+// 内容超过一屏时整体缩小，保证不出现滚动
+function fit(){const m=$('main');m.style.zoom=1;const h=m.clientHeight,s=m.scrollHeight;if(s>h)m.style.zoom=(h/s).toFixed(3)}
+
+// 雷达图
+function radar(){
+  const ax=[['冥想水平',expLv(),33*((S.exp||0)+1)],['睡眠质量',slpTag(),slpScore()],['改善潜力',potential(),slpScore()<60?100:slpScore()<80?66:33],['情绪状态',emoTag(),emoScore()],['身体状态',BODY[S.body||0][0],bodyScore()]];
+  const cx=140,cy=124,R=74,pt=(i,k)=>[cx+Math.sin(i*1.2566)*R*k,cy-Math.cos(i*1.2566)*R*k];
+  const ring=k=>ax.map((_,i)=>pt(i,k).map(v=>v.toFixed(1)).join(',')).join(' ');
+  let s=[.25,.5,.75,1].map(k=>`<polygon points="${ring(k)}" fill="none" stroke="rgba(255,255,255,.18)"/>`).join('');
+  s+=ax.map((_,i)=>`<line x1="${cx}" y1="${cy}" x2="${pt(i,1)[0]}" y2="${pt(i,1)[1]}" stroke="rgba(255,255,255,.18)"/>`).join('');
+  s+=`<polygon points="${ax.map((a,i)=>pt(i,a[2]/100).map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="rgba(45,212,191,.35)" stroke="#2dd4bf" stroke-width="2"/>`;
+  s+=ax.map((a,i)=>`<circle cx="${pt(i,a[2]/100)[0]}" cy="${pt(i,a[2]/100)[1]}" r="3.5" fill="#2dd4bf"/>`).join('');
+  s+=ax.map((a,i)=>{const [x,y]=pt(i,1.2),c=Math.sin(i*1.2566);return `<text y="${y.toFixed(1)}" text-anchor="${Math.abs(c)<.3?'middle':c>0?'start':'end'}" fill="rgba(255,255,255,.7)" font-size="10"><tspan x="${x.toFixed(1)}">${a[0]}</tspan><tspan x="${x.toFixed(1)}" dy="14" font-size="12" font-weight="700" fill="#fff">${a[1]}</tspan></text>`}).join('');
+  return `<svg class="radar" viewBox="0 0 280 250">${s}</svg>`;
+}
+
+const P=[];
+// 1 欢迎
+P.push({btn:'开始',html:()=>`<div class="vcenter"><div class="h1" style="font-size:36px">欢迎来到冥想</div><div class="p" style="font-size:17px">最贴合你身心的健康平台</div></div>`});
+// 2 引导
+P.push({btn:'开启改变之旅',html:()=>`<div class="vcenter"><div class="h1" style="font-size:34px">回答几个问题</div><div class="h1" style="font-size:34px">为你定制专属计划</div></div>`});
+// 3 第1部分封面
+P.push({part:1,btn:'继续',html:()=>cover(1,'目标','基于国际《生活意义感量表（MLQ）》改编')});
+// 4 目标选择
+P.push({part:1,btn:'继续',need:()=>done('goals'),html:()=>`<div class="h1">你最想改变的是什么？</div><div class="sub">可多选</div>`+
+  [['睡得更好','改善入睡和睡眠质量'],['缓解焦虑','减少紧张和担忧'],['改善情绪','减少低落和内耗'],['释放压力','缓解紧绷和疲惫'],['提升专注','减少分心专心做事'],['放松身体','缓解肌肉紧绷'],['减少疼痛','减轻疼痛困扰'],['增强信心','减少自我怀疑']].map((o,i)=>opt('goals',null,i,o[0],o[1])).join('')});
+// 5 改变触手可及
+P.push({part:1,btn:'加油，我可以！',html:()=>`<div class="h1 center">你的改变，触手可及</div><div class="p center" style="margin:6px 0 14px">91%和你一样的人，通过冥想已经做到了！</div><div class="h2 center">冥想帮你 👇</div>`+
+  [['睡眠质量提升75%','深度睡眠的效率是普通人的1.9倍','——来自《睡眠医学杂志》'],['积极情绪提升83%','抑制大脑的DMN模式，停止内耗','——来自《正念研究期刊》'],['压力水平降低64%','舒缓压力的效果高出2.5倍','——来自《情绪与脑科学》']]
+  .map(a=>`<div class="card center"><div class="h2" style="color:#2dd4bf">${a[0]}</div><div class="p" style="margin:4px 0">${a[1]}</div><div class="sub" style="margin:0">${a[2]}</div></div>`).join(''),
+  ready:()=>{confetti();banner('恭喜你！明确了目标')}});
+// 6 第2部分封面
+P.push({part:2,btn:'继续',html:()=>cover(2,'情绪状态','基于国际《广泛性焦虑障碍量表（GAD-7）》改编')});
+// 7-11 情绪题
+const EMO=[
+ ['最近，担忧会不会一出现就很难停下？','识别你的焦虑程度',[['很容易停下','你能停下担忧，这份觉察很难得。冥想帮你继续保持。'],['偶尔难停下','担忧偶尔停不下来。察觉到它之后，可以慢慢把注意力带回呼吸。'],['经常停不下来','担忧经常缠住你，挺费力的。冥想帮你和念头拉开距离。']]],
+ ['最近，你会同时担心很多不同的事情吗？','识别你的内耗程度',[['很少会','念头没有一股脑涌上来，状态不错。冥想帮你保持这份清明。'],['偶尔会','偶尔会同时担心很多事。可以试着一次只关注一口呼吸。'],['经常会','许多担忧挤在一起，容易疲惫。冥想可以帮你一次只处理当下。']]],
+ ['最近，让身体和心情放松下来有多难？','识别你的精力水平',[['很容易','你比较容易放松，挺好。继续用呼吸练习照顾这份稳定。'],['有时有点难','偶尔有点难放松。几分钟身体扫描，可以帮你找到紧绷的位置。'],['经常很难','经常难以放松，身体也很辛苦。可以用冥想练习慢慢松开紧绷。']]],
+ ['最近，小事会不会很容易让你烦恼或急躁？','识别你的情绪稳定程度',[['基本不会','小事不太容易惹恼你，状态不错。冥想帮你保持这份从容。'],['偶尔会','偶尔会被小事惹烦。先停一口气，再决定怎么回应。'],['经常会','最近容易烦恼或急躁。冥想可以在你反应前多出一点空间。']]],
+ ['最近，真正放松下来有多难？','识别你的紧绷程度',[['很容易放松','你容易真正放松，很好。继续用冥想保留这份恢复能力。'],['有时有点难','偶尔有点难放松。可以先松开牙关和肩膀，再跟随呼吸。'],['经常很难放松','经常很难放松，压力可能在累积。身体扫描可以帮你释放紧绷。']]]];
+for(let i=0;i<5;i++){const e=EMO[i];P.push({part:2,btn:'继续',need:()=>S.emo[i]!==null,html:()=>q('情绪状态','emo',i,e[0],e[1],e[2])})}
+// 12 情绪结果
+P.push({part:2,btn:'继续',html:()=>{const s=emoScore();return `<div class="h1">你当前的情绪状态：</div><div class="sub">基于国际《广泛性焦虑障碍量表（GAD-7）》改编</div>${gap(14)}<div><span class="big">${s}</span><span class="tag">${emoLv()}</span></div><div class="scale"><i style="left:${s}%"></i></div><div class="ends"><span>0</span><span>100</span></div>${s<60?'<div class="alert">警惕！低于60分，患抑郁症风险提升2.8倍</div>':''}<div class="p" style="margin-top:16px">别着急，只要跟着我们做几处简单的调整，就能慢慢重建内在的情绪系统。</div><div class="card">${stat('国际正念协会认证','')+stat('2000万+','用户得到有效帮助')+stat('95.2%','用户显著改善')}</div>`}});
+// 13 预测达成
+P.push({part:2,btn:'加油，我可以！',html:()=>`<div class="h1">焦虑内耗不是你的错</div><div class="p" style="margin-top:10px">是你的大脑前额叶过度消耗！但这完全可以被逆转</div><div class="card"><div class="p">冥想帮你重塑大脑，抑制大脑「DMN」模式，情绪更稳定</div></div><div class="h2 center" style="margin-top:20px">我们预测你将在${d18()}达成目标！</div><div class="h2" style="margin-top:20px">蜕变程度</div><div class="tri"><div>3天</div><div>7天</div><div class="on">37天</div></div><div class="sub center">斯坦福、牛津等超3000家权威机构认证支持</div>`});
+// 14 第3部分封面
+P.push({part:3,btn:'继续',html:()=>cover(3,'睡眠行为','基于国际《失眠严重程度指数量表（ISI）》改编')});
+// 15-18 睡眠题
+const SLP=[
+ ['你通常多久能睡着？','识别你的失眠风险',[['5 分钟内','入睡很顺利，很好。睡前做几分钟冥想，帮你保持这份放松。'],['半小时内','有时要等一会儿才能睡着。提前做几分钟呼吸练习，入睡会更从容。'],['超过 1 小时','躺很久都睡不着，确实难受。别担心，睡前冥想可以帮你减少紧绷。']]],
+ ['夜里醒来后，你通常多久能再次睡着？','识别你的睡眠效率',[['很快能再睡着','夜醒后能接着睡，睡眠衔接得很好。继续保持规律作息和睡前放松。'],['半小时内','偶尔夜醒不用紧张。温和地关注呼吸，能让身体重新安定下来。'],['超过 1 小时','夜里常常清醒很久，很消耗。正念练习可以帮你减轻夜间的紧绷。']]],
+ ['睡眠问题对白天状态有多大影响？','识别你的睡眠质量',[['基本没有影响','睡眠没有拖累白天的状态，很好。继续用冥想维持稳定的休息。'],['有一点影响','白天有一点受影响。午间做几分钟呼吸觉察，可以帮你缓一缓。'],['影响非常大','白天也被明显拖累，辛苦了。坚持睡前冥想，逐步减少睡眠困扰。']]],
+ ['最近，疲劳或精力不足对你有多大影响？','识别你的睡眠习惯',[['基本没有影响','精力没有明显受影响，不错。继续用短时冥想维持身心状态。'],['有一点影响','疲劳有一点影响。几分钟的正念休息，可以让你暂时缓一缓。'],['影响非常大','精力不足影响很大，辛苦了。先减少消耗，再用温和的练习慢慢恢复。']]]];
+for(let i=0;i<4;i++){const e=SLP[i];P.push({part:3,btn:'继续',need:()=>S.slp[i]!==null,html:()=>q('睡眠行为','slp',i,e[0],e[1],e[2])})}
+// 19 睡眠结果
+P.push({part:3,btn:'继续',html:()=>{const s=slpScore();return `<div class="h1">深入了解你的睡眠</div><div class="sub">预测睡眠风险　针对性提升睡眠质量</div><div class="card center" style="padding:22px"><div><span class="big">${slpLv()}</span><span class="tag">${s}分</span></div><div class="p" style="margin-top:6px">无呼吸暂停风险！</div></div><div class="card">${stat('入睡时长',fallAsleep())+stat('睡眠时长',sleepDur())}</div><div class="p center" style="margin-top:16px">94.8%的用户反馈Ta们的睡眠质量得到了改善</div>`}});
+// 20 第4部分封面
+P.push({part:4,btn:'继续',html:()=>cover(4,'关于你','基于国际《身心状态自评量表》改编')});
+// 21 性别
+P.push({part:4,btn:'继续',need:()=>S.sex!==null,html:()=>`<div class="sub" style="margin:0 0 8px">关于你</div><div class="h1">你的性别</div><div class="sub">为了给你推荐更合适的练习，请补充一些个人信息。这些信息仅你自己可见，我们会为你保密！</div>`+['♂ 男','♀ 女'].map((t,i)=>opt('sex',null,i,t)).join('')});
+// 22 年龄
+const AGES=['24岁以下','25-30岁','31-35岁','36-40岁','41-50岁','50岁以上'];
+P.push({part:4,btn:'继续',need:()=>S.age!==null,html:()=>`<div class="sub" style="margin:0 0 8px">关于你</div><div class="h1">你的年龄</div><div class="sub">这会帮助我们为你定制个人计划。这些信息仅你自己可见。</div>`+AGES.map((a,i)=>opt('age',null,i,a)).join('')});
+// 23 身体状态
+const BODY=[['紧绷酸痛','你的身体长期处于紧绷状态，肌肉僵硬、酸痛正在累积。冥想帮你放松身体，释放积压的疲劳。'],['有些僵硬','这是身体发出的早期信号。每天冥想 10 分钟，帮你松开紧绷，恢复轻盈。'],['放松舒展','你的身体状态很好。冥想帮你保持这份放松，让它成为常态。']];
+P.push({part:4,btn:'继续',need:()=>S.body!==null,html:()=>`<div class="sub" style="margin:0 0 8px">关于你</div><div class="h1">你最近的身体状态如何？</div><div class="sub">身体是内在状态的镜子。冥想帮你从源头调节，让改变落在身体的感受上。</div><div class="car" id="car">${BODY.map((b,i)=>`<div class="slide" data-i="${i}"><b>${b[0]}</b></div>`).join('')}</div><div class="pips" id="pips">${BODY.map(()=>'<i></i>').join('')}</div><div class="card center"><div class="p" id="bdesc">${S.body===null?'左右滑动，选择你的状态':BODY[S.body][1]}</div></div>`,
+  ready:()=>{
+    const c=$('car'),w=()=>c.firstChild.offsetWidth;let t=null,sx=null,sl=0,moved=false;
+    if(S.body!==null)c.scrollLeft=S.body*w();
+    const paint=()=>{const i=S.body;$('bdesc').textContent=i===null?'左右滑动，选择你的状态':BODY[i][1];$('go').disabled=i===null;
+      [...c.children].forEach((s,j)=>s.classList.toggle('on',j===i));[...$('pips').children].forEach((p,j)=>p.classList.toggle('on',j===i))};
+    // 滑动停下后，把停在屏幕里的那个选项记为选中
+    c.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{const i=Math.round(c.scrollLeft/w());if(i!==S.body){S.body=i;paint()}},90)});
+    // 鼠标拖动（方便在电脑上看）
+    c.addEventListener('pointerdown',e=>{sx=e.clientX;sl=c.scrollLeft;moved=false;c.style.scrollSnapType='none';c.setPointerCapture(e.pointerId)});
+    c.addEventListener('pointermove',e=>{if(sx===null)return;const d=e.clientX-sx;if(Math.abs(d)>6)moved=true;c.scrollLeft=sl-d});
+    const up=()=>{if(sx===null)return;sx=null;c.style.scrollSnapType='';const i=Math.max(0,Math.min(2,Math.round(c.scrollLeft/w())));c.scrollTo({left:i*w(),behavior:'smooth'})};
+    c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+    c.addEventListener('click',e=>{if(moved)return;const i=+e.target.closest('.slide').dataset.i;c.scrollTo({left:i*w(),behavior:'smooth'});if(i!==S.body){S.body=i;paint()}});
+    paint();
+  }});
+// 24 预测提前达成
+P.push({part:4,btn:'我可以的！',html:()=>`<div class="vcenter"><div class="sub" style="font-size:16px">我们更了解你了</div><div class="h1 center">预测你将在${d9()}提前达成目标</div><div class="lv" style="margin-top:4px">提前9天达成目标</div><div style="width:100%"><div class="timeline"><span>今天</span><span>${d9()}</span><span>${d18()}</span></div><div class="bar"><i style="width:50%"></i><b style="left:50%"></b></div></div><div class="h2 center">跟着这份量身定制的计划</div><div class="p">你完全有潜力提前完成蜕变！</div></div>`});
+// 25 效果有研究证实
+P.push({part:4,btn:'明白了',html:()=>`<div class="h1">效果有研究证实</div><div class="p" style="margin-top:10px">经过系统化定制的冥想练习</div><div class="p">重塑你的大脑结构，实现真正的自我蜕变</div><div class="tri"><div>冥想前</div><div class="on">冥想后</div></div><div class="sub center" style="margin-top:22px">比尔·盖茨、科比等名人都在坚持每天冥想</div>`});
+// 26 冥想经验
+P.push({part:4,btn:'继续',need:()=>S.exp!==null,html:()=>`<div class="sub" style="margin:0 0 8px">关于你</div><div class="h1">你有冥想练习的经验吗？</div>`+[['初学者','我几乎没有接触过冥想'],['偶尔练习者','做过几次，还不规律'],['规律练习者','已经有持续练习的习惯']].map((o,i)=>opt('exp',null,i,o[0],o[1])).join('')});
+// 27 每天投入时间
+P.push({part:4,btn:'继续',need:()=>S.time!==null,html:()=>`<div class="sub" style="margin:0 0 8px">关于你</div><div class="h1">你愿意每天花多少时间来改变自己？</div><div class="sub">研究表明，每天练习20分钟以上效果最明显</div>`+['20分钟以上','10-20分钟','5-10分钟'].map((t,i)=>opt('time',null,i,t)).join('')});
+// 28 冥想形式
+P.push({part:4,btn:'继续',need:()=>done('forms'),html:()=>`<div class="sub" style="margin:0 0 8px">关于你</div><div class="h1">你更喜欢哪些冥想形式？</div><div class="sub">可多选</div>`+['钵音疗愈','脑波音乐','白噪音、纯音乐','冥想引导','睡眠故事','以上全部'].map((t,i)=>opt('forms',null,i,t)).join('')});
+// 29 推荐方案
+const REC=['专注训练','森林冥想','入睡脑波','心流冥想','沉浸助眠','动态冥想','呼吸放松','身体扫描','焦虑缓解','白噪音助眠','正念减压','睡前放松'];
+P.push({part:4,btn:'继续',html:()=>`<div class="h1">好的，明白了！</div><div class="h2" style="margin-top:12px">科学方法+精准规划</div><div class="sub">为你定制更适合你的练习方案</div><div class="grid">${REC.map((t,i)=>`<div><span class="${i%2?'no':'ok'}">${i%2?'✘':'✔'}</span> ${t}</div>`).join('')}</div>`});
+// 30-31 是否面临
+[['明明想变好，却总是做不到','q30'],['我不知道怎么挑选适合自己的练习','q31']].forEach(a=>{P.push({part:4,yn:a[1],html:()=>`<div class="sub" style="margin:0 0 8px">关于你</div><div class="h1">你是否面临下面这些情况？</div><div class="h1" style="margin-top:20px;color:#2dd4bf">${a[0]}</div>`})});
+// 32 别担心
+P.push({part:4,btn:'继续',html:()=>`<div class="h1">别担心，冥想就是为像你这样的人准备的！</div><div class="card">${stat('','2000万+用户的选择')+stat('','国际顶尖师资团队')+stat('','专业定制个人改善计划')}</div><div class="h2" style="margin-top:20px">92.3%的用户表示</div><div class="p">跟着我们提供的定制计划，效果明显，也更容易坚持。</div><div class="sub" style="margin-top:14px">*信息来源：来自上线8年来、使用时长超过3个月的真实用户反馈</div>`});
+// 33 冥想如何改变状态
+P.push({part:4,btn:'继续',html:()=>`<div class="h1">冥想是怎样改变你的状态的？</div><div class="tri" style="margin-top:18px"><div class="on">冥想前<span>大脑过载 思维反刍</span></div><div class="on">冥想7天后<span>认知重调 情绪平稳</span></div><div class="on">冥想14天后<span>大脑重塑 专注自如</span></div></div><div class="later" id="lt"><div class="sub" style="margin-top:20px">*信息来源：耶鲁、哈佛等超3000项权威研究表明</div><div class="p" style="margin-top:10px">冥想从根源重塑大脑回路，激活前额叶，告别内耗焦虑，改写潜意识，带你完成由内而外的蜕变！</div></div>`,
+  ready:()=>{timers.push(setTimeout(()=>$('lt').classList.add('show'),1500))}});
+// 34-36 问句页
+[['想保持','更自在和愉快吗？','是的，我想要'],['想告别内耗','重新出发吗？','是的，我想要'],['准备好','遇见焕然一新的自己了吗？','是的，我准备好了']].forEach(a=>{P.push({part:4,btn:a[2],html:()=>`<div class="vcenter"><div class="h1" style="font-size:36px">${a[0]}</div><div class="h1" style="font-size:36px">${a[1]}</div></div>`})});
+// 37 非常不错
+P.push({part:4,btn:'继续',html:()=>`<div class="vcenter"><div class="h1" style="font-size:36px">非常好</div><div class="p" style="font-size:17px">我们帮你轻松做到</div><div class="p" style="font-size:17px">改变，从此刻开始！</div></div>`,ready:()=>confetti()});
+// 38 生成计划
+P.push({part:4,btn:'继续',html:()=>`<div class="h1 center">正在生成你的专属定制计划</div><div class="gen"><div class="lab"><span>正在分析你的情绪状态</span><span id="p0">0%</span></div><div class="bar"><i id="b0"></i><b id="m0"></b></div><div class="st" id="s0"></div><div class="lab"><span>正在分析你的睡眠质量</span><span id="p1">0%</span></div><div class="bar"><i id="b1"></i><b id="m1"></b></div><div class="st" id="s1"></div><div class="lab"><span>正在分析你的整体状况</span><span id="p2">0%</span></div><div class="bar"><i id="b2"></i><b id="m2"></b></div><div class="st" id="s2"></div></div><div id="fin" class="hide center" style="margin-top:26px"><div class="big">93.4%</div><div class="h2">像你一样的人</div><div class="p">通过冥想显著改变！</div></div>`,
+  ready:()=>{const sts=['情绪状态：'+emoTag(),'睡眠质量：'+slpTag(),`${sexName()}　${AGES[S.age]}　${expName()}`];let r=0;const stop={v:false};anim=stop;
+    const run=()=>{if(stop.v)return;$('s'+r).textContent=sts[r];const t0=performance.now(),D=1400;
+      const fr=t=>{if(stop.v)return;const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,2),v=Math.round(e*100);
+        $('b'+r).style.width=v+'%';$('m'+r).style.left=v+'%';$('p'+r).textContent=v+'%';
+        if(k<1)requestAnimationFrame(fr);else{$('p'+r).textContent='✔';r++;if(r<3)timers.push(setTimeout(run,250));else timers.push(setTimeout(()=>{if(!stop.v){$('fin').classList.remove('hide');$('go').classList.remove('hide')}},350))}};
+      requestAnimationFrame(fr)};$('go').classList.add('hide');run()}});
+// 39 测评结果
+P.push({part:4,btn:'获取我的计划',html:()=>`<div class="row" style="justify-content:space-between;align-items:baseline"><div class="h1">你的测评结果</div><div class="p">方案周期 <b style="color:#2dd4bf">4周</b></div></div>${radar()}<ul class="dots"><li>• 睡眠困扰比较明显，入睡时间严重不足</li><li>• 压力指数偏高，身心长期紧绷</li><li>• 焦虑水平偏高，容易反复担忧</li><li>• 改善潜力极大！跟着计划练习，现在的状态完全可以扭转</li></ul><div class="p" style="margin-top:10px">别担心！只要跟着专属方案练习，整体状态就能提升。93.4%和你一样的人在使用后，30天内得到了明显改善。</div><div class="h2" style="margin-top:18px">科学安排，改变看得见！</div><div class="p" style="margin-top:4px">你将在30天后看到明显效果　${d9()}</div><div class="timeline"><span>现在</span><span>第一周</span><span>第二周</span><span>第三周</span><span>第四周</span></div><div class="bar"><i style="width:40%"></i><b style="left:40%"></b></div>`});
+// 40 会员页
+const PLANS=[['连续6个月超级会员','每半年自动续费，到期前可随时取消','¥28/月均','¥168','85%用户选择'],['连续6个月会员','每半年自动续费，到期前可随时取消','¥16/月均','¥98'],['6个月会员','半年会员，不划算','¥23/月均','¥138']];
+P.push({part:4,btn:'下一步',html:()=>`<div class="sub center" style="margin:0">官方APP推荐　2026　应用商店</div><div class="h1 center" style="margin-top:10px;font-size:21px">放下执念，告别胡思乱想</div><div class="p center" style="margin-top:8px">“别让杂念带走你的能量，跟随冥想的引导，告别无谓的内耗，让不安的心安定下来，找回从容与自在”</div><div class="center" style="margin-top:12px;color:#2dd4bf;font-weight:600;font-size:14px">✔ 已为你开启周六限时超值特惠</div>`+PLANS.map((p,i)=>`<div class="plan${S.plan===i?' on':''}" data-k="plan" data-i="${i}">${p[4]?`<div class="badge">${p[4]}</div>`:''}<div class="t">${p[0]}</div><div class="d">${p[1]}</div><div class="pr">${p[2]}<s>${p[3]}</s></div></div>`).join('')+`<div class="name">不加<span class="stars">★★★★★</span></div><div class="p">我控制情绪的能力变强了，尤其是和别人发生冲突时，依然能带着情绪好好沟通，不让事情变得更糟。</div><div class="expire">—— 你的专属福利，即将失效 ——</div><div class="name">贝结<span class="stars">★★★★★</span></div><div class="p">身边内卷越来越严重，焦虑情绪蔓延，压力大到每晚都要靠冥想才能睡着。</div>`});
+
+function render(){
+  timers.forEach(clearTimeout);timers=[];if(anim)anim.v=true;anim=null;stopFx();
+  const p=P[cur];
+  // 顶部：返回箭头 + 四段进度条
+  const cnt=[1,S.emo.filter(v=>v!==null).length/5,S.slp.filter(v=>v!==null).length/4,[S.sex,S.age,S.body,S.exp,S.time,S.forms.length>0?1:null,S.q30,S.q31].filter(v=>v!==null).length/8];
+  let pb='';if(p.part){pb='<div class="pb">'+cnt.map((v,i)=>`<div class="seg"><i style="width:${i<p.part-1?100:i===p.part-1?Math.round(v*100):0}%"></i></div>`).join('')+'</div>'}
+  $('hd').innerHTML=(cur>0?'<button class="back" data-go="back" aria-label="返回">‹</button>':'')+pb;
+  $('main').innerHTML=p.html();
+  let ft='';
+  if(p.yn)ft=`<div class="row"><button class="btn ghost" data-k="${p.yn}" data-i="0" data-go="next">✕ 否</button><button class="btn" data-k="${p.yn}" data-i="1" data-go="next">✔ 是</button></div>`;
+  else{const dis=p.need&&!p.need();ft=`<button class="btn" id="go" data-go="next" ${dis?'disabled':''}>${p.btn}</button>`}
+  $('ft').innerHTML=ft;
+  if(p.ready)p.ready();
+  fit();
+}
+document.addEventListener('click',e=>{
+  const o=e.target.closest('[data-k]');
+  if(o){const k=o.dataset.k,i=+o.dataset.i;if(MULTI.includes(k)){const a=S[k],x=a.indexOf(i);x<0?a.push(i):a.splice(x,1)}else if(SETS.includes(k))S[k][+o.dataset.q]=i;else S[k]=i}
+  const b=e.target.closest('[data-go]');
+  if(!b){if(o)render();return} // 只点选项不翻页
+  if(b.dataset.go==='back'){if(cur>0)cur--;render();return}
+  if(cur===P.length-1){cur++;end();return} // 会员页点“下一步”，演示结束
+  cur++;render();
+});
+function end(){timers.forEach(clearTimeout);timers=[];if(anim)anim.v=true;anim=null;stopFx();$('hd').innerHTML='<button class="back" data-go="back" aria-label="返回">‹</button>';$('ft').innerHTML='';$('main').innerHTML='<div class="vcenter"><div class="h1" style="font-size:34px">演示结束</div></div>';$('main').style.zoom=1}
+render();
+</script>
+</body>
 </html>
